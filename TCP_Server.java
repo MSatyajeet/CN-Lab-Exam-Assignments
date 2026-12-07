@@ -101,69 +101,52 @@ bytesRead
  * 3. ARITHMETIC CALCULATOR
  * ==========================================
  */
- else if (choice == 3) {
- System.out.println("Server recieved request of Arithmetic calculation of ");
- double num1 =
- in.readDouble();
- double num2 =
- in.readDouble();
- String operator =
- in.readUTF();
- System.out.println(num1 + operator + num2);
- double result = 0;
- boolean valid = true;
- switch (operator) {
- case "+":
- result =
- num1 + num2;
- break;
- case "-":
- result =
- num1 - num2;
- break;
- case "*":
- result =
- num1 * num2;
- break;
- case "/":
- if (num2 == 0) {
- out.writeUTF(
- "Error: Division by zero."
- );
- out.flush();
- valid = false;
- } else {
- result =
- num1 / num2;
- }
- break;
- case "%":
- if (num2 == 0) {
- out.writeUTF(
- "Error: Modulo by zero."
- );
- out.flush();
- valid = false;
- } else {
- result =
- num1 % num2;
- }
- break;
- default:
- out.writeUTF(
- "Invalid operator."
- );
- out.flush();
- valid = false;
- }
- if (valid) {
- out.writeUTF(
- "Result = " +
- result
- );
- out.flush();
- }
- }
+else if (choice == 3) {
+    System.out.println("Server received request for Arithmetic calculation:");
+    
+    // 1. Read inputs in the exact order the client sends them
+    double num1 = in.readDouble();
+    double num2 = in.readDouble();
+    String operator = in.readUTF().trim(); // .trim() prevents errors from accidental spaces
+
+    System.out.println("Calculating: " + num1 + " " + operator + " " + num2);
+
+    String response;
+
+    // 2. Perform calculation and prepare a single response string
+    switch (operator) {
+        case "+":
+            response = "Result = " + (num1 + num2);
+            break;
+        case "-":
+            response = "Result = " + (num1 - num2);
+            break;
+        case "*":
+            response = "Result = " + (num1 * num2);
+            break;
+        case "/":
+            if (num2 == 0) {
+                response = "Error: Division by zero.";
+            } else {
+                response = "Result = " + (num1 / num2);
+            }
+            break;
+        case "%":
+            if (num2 == 0) {
+                response = "Error: Modulo by zero.";
+            } else {
+                response = "Result = " + (num1 % num2);
+            }
+            break;
+        default:
+            response = "Error: Invalid operator.";
+    }
+
+    // 3. Send response back to client once
+    out.writeUTF(response);
+    out.flush();
+}
+
  /*
  * ==========================================
  * 4. TRIGONOMETRIC CALCULATOR
