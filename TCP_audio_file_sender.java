@@ -1,0 +1,33 @@
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+public class TCP_audio_file_sender {
+public static void main(String[] args) throws Exception {
+Scanner sc = new Scanner(System.in);
+System.out.print("Enter receiver IP (127.0.0.1 for same PC): ");
+String ip = sc.nextLine();
+System.out.print("Enter audio file path: ");
+File audio = new File(sc.nextLine());
+if (!audio.isFile()) {
+System.out.println("Audio file not found.");
+sc.close();
+return;
+}
+Socket socket = new Socket(ip, 5000);
+DataOutputStream out = new DataOutputStream(
+socket.getOutputStream());
+FileInputStream file = new FileInputStream(audio);
+out.writeUTF(audio.getName());
+out.writeLong(audio.length());
+byte[] buffer = new byte[4096];
+int n;
+while ((n = file.read(buffer)) != -1) {
+out.write(buffer, 0, n);
+}
+out.flush();
+System.out.println("Audio file sent successfully.");
+file.close();
+socket.close();
+sc.close();
+}
+}
